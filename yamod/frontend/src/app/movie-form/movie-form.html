@@ -4,16 +4,31 @@
   <mat-form-field>
     <mat-label>Title</mat-label>
     <input matInput formControlName="title" />
+    @if (form.controls.title.hasError('required')) {
+      <mat-error>Enter a title.</mat-error>
+    }
+    @if (form.controls.title.hasError('blank')) {
+      <mat-error>The title cannot consist of spaces only.</mat-error>
+    }
   </mat-form-field>
   <mat-form-field>
     <mat-label>Released</mat-label>
     <input matInput [matDatepicker]="releasedPicker" formControlName="released" />
     <mat-datepicker-toggle matIconSuffix [for]="releasedPicker"></mat-datepicker-toggle>
     <mat-datepicker #releasedPicker></mat-datepicker>
+    @if (form.controls.released.hasError('required')) {
+      <mat-error>Enter a release date.</mat-error>
+    }
   </mat-form-field>
   <mat-form-field>
     <mat-label>Rank</mat-label>
     <input matInput type="number" formControlName="rank" />
+    @if (form.controls.rank.hasError('required')) {
+      <mat-error>Enter a rank.</mat-error>
+    }
+    @if (form.controls.rank.hasError('min')) {
+      <mat-error>The rank starts at 1.</mat-error>
+    }
   </mat-form-field>
   <mat-form-field>
     <mat-label>Description</mat-label>
@@ -22,10 +37,22 @@
   <mat-form-field>
     <mat-label>Runtime (minutes)</mat-label>
     <input matInput type="number" formControlName="run_time" />
+    @if (form.controls.run_time.hasError('required')) {
+      <mat-error>Enter a runtime.</mat-error>
+    }
+    @if (form.controls.run_time.hasError('min') || form.controls.run_time.hasError('max')) {
+      <mat-error>The runtime is between 1 and 300 minutes.</mat-error>
+    }
   </mat-form-field>
   <mat-form-field>
     <mat-label>Rating</mat-label>
     <input matInput type="number" step="0.1" formControlName="rating" />
+    @if (form.controls.rating.hasError('required')) {
+      <mat-error>Enter a rating.</mat-error>
+    }
+    @if (form.controls.rating.hasError('min') || form.controls.rating.hasError('max')) {
+      <mat-error>The rating is between 0 and 10.</mat-error>
+    }
   </mat-form-field>
 
   <mat-form-field>
@@ -35,22 +62,62 @@
         <mat-option [value]="genre.id">{{ genre.name }}</mat-option>
       }
     </mat-select>
+    @if (form.controls.genres.hasError('required')) {
+      <mat-error>Choose at least one genre.</mat-error>
+    }
   </mat-form-field>
 
-  <!-- Fixed choices for now. Part 2 searches the backend. -->
   <mat-form-field>
     <mat-label>Director</mat-label>
-    <mat-select formControlName="director">
-      <mat-option [value]="5">James Gunn</mat-option>
-      <mat-option [value]="10">Ridley Scott</mat-option>
-    </mat-select>
+    <input
+      matInput
+      formControlName="director"
+      [matAutocomplete]="directorAuto"
+      placeholder="Type at least two letters"
+    />
+    <mat-autocomplete #directorAuto="matAutocomplete" [displayWith]="personName">
+      @for (person of directorOptions(); track person.id) {
+        <mat-option [value]="person">{{ person.name }}</mat-option>
+      }
+    </mat-autocomplete>
+    @if (form.controls.director.hasError('required')) {
+      <mat-error>Choose a director.</mat-error>
+    }
+    @if (form.controls.director.hasError('notSelected')) {
+      <mat-error>Choose the director from the list.</mat-error>
+    }
   </mat-form-field>
+
   <mat-form-field>
     <mat-label>Actors</mat-label>
-    <mat-select multiple formControlName="actors">
-      <mat-option [value]="1">Chris Pratt</mat-option>
-      <mat-option [value]="2">Vin Diesel</mat-option>
-    </mat-select>
+    <mat-chip-grid #actorGrid formControlName="actors" aria-label="Actors">
+      @for (actor of form.controls.actors.value; track actor.id) {
+        <mat-chip-row [value]="actor" (removed)="removeActor(actor)">
+          {{ actor.name }}
+          <button matChipRemove [attr.aria-label]="'Remove ' + actor.name">
+            <mat-icon>cancel</mat-icon>
+          </button>
+        </mat-chip-row>
+      }
+    </mat-chip-grid>
+    <input
+      #actorInput
+      [formControl]="actorSearch"
+      [matChipInputFor]="actorGrid"
+      [matAutocomplete]="actorAuto"
+      placeholder="Type at least two letters"
+    />
+    <mat-autocomplete
+      #actorAuto="matAutocomplete"
+      (optionSelected)="addActor($event.option.value); actorInput.value = ''"
+    >
+      @for (person of actorOptions(); track person.id) {
+        <mat-option [value]="person">{{ person.name }}</mat-option>
+      }
+    </mat-autocomplete>
+    @if (form.controls.actors.hasError('required')) {
+      <mat-error>Add at least one actor.</mat-error>
+    }
   </mat-form-field>
 
   @if (error()) {
