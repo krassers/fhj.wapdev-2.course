@@ -2,6 +2,10 @@ mat-toolbar {
   gap: 8px;
 }
 
+.spacer {
+  flex: 1;
+}
+
 h1 {
   margin: 0 16px 0 0;
   font: var(--mat-sys-title-large);
