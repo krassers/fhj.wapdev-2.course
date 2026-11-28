@@ -178,6 +178,7 @@ def movie_read(movie: Movie, user: dict[str, Any]) -> MovieRead:
 @app.get("/api/movies/", response_model=MoviePage)
 def list_movies(
     session: SessionDep,
+    user: CurrentUser,
     offset: Annotated[int, Query(ge=0)] = 0,
     limit: Annotated[int, Query(ge=1, le=100)] = 10,
     title: str | None = None,
@@ -188,7 +189,7 @@ def list_movies(
     total = session.exec(select(func.count()).select_from(query.subquery())).one()
     movies = session.exec(query.order_by(Movie.rank, Movie.id).offset(offset).limit(limit)).all()
     return MoviePage(
-        items=[MovieRead.model_validate(movie) for movie in movies],
+        items=[movie_read(movie, user) for movie in movies],
         total=total,
         offset=offset,
         limit=limit,
@@ -196,8 +197,8 @@ def list_movies(
 
 
 @app.get("/api/movies/{id}/", response_model=MovieRead)
-def get_movie(id: int, session: SessionDep):
-    return MovieRead.model_validate(get_visible_movie(session, id))
+def get_movie(id: int, session: SessionDep, user: CurrentUser):
+    return movie_read(get_visible_movie(session, id), user)
 
 
 @app.post("/api/movies/", response_model=MovieRead, status_code=201)

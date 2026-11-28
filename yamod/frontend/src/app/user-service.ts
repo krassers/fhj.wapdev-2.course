@@ -23,4 +23,8 @@ export class UserService {
   getToken(): string | null {
     return localStorage.getItem(TOKEN_KEY);
   }
+
+  logout(): void {
+    localStorage.removeItem(TOKEN_KEY);
+  }
 }
