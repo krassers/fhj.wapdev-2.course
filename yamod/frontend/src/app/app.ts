@@ -12,7 +12,7 @@ import { UserService } from './user-service';
   styleUrl: './app.scss',
 })
 export class App {
-  private readonly userService = inject(UserService);
+  protected readonly userService = inject(UserService);
   private readonly router = inject(Router);
 
   protected readonly title = signal('yamod');

@@ -5,6 +5,7 @@ import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { Movie } from '../movie';
 import { MovieService } from '../movie-service';
+import { UserService } from '../user-service';
 
 @Component({
   selector: 'app-movie-list',
@@ -14,6 +15,7 @@ import { MovieService } from '../movie-service';
 })
 export class MovieList {
   private readonly movieService = inject(MovieService);
+  protected readonly userService = inject(UserService);
 
   columns = ['title', 'genres', 'released', 'run_time', 'actions'];
 

@@ -1,18 +1,23 @@
 <mat-toolbar>
   <h1>{{ title() }}</h1>
-  <button matButton [matMenuTriggerFor]="movieMenu">Movies</button>
-  <mat-menu #movieMenu="matMenu">
-    <a mat-menu-item routerLink="/movies">All movies</a>
-    <a mat-menu-item routerLink="/movies/new">New movie</a>
-  </mat-menu>
-  <button matButton [matMenuTriggerFor]="genreMenu">Genres</button>
-  <mat-menu #genreMenu="matMenu">
-    <a mat-menu-item routerLink="/genres">All genres</a>
-    <a mat-menu-item routerLink="/genres/new">New genre</a>
-  </mat-menu>
-  <span class="spacer"></span>
-  <a matButton routerLink="/login">Log in</a>
-  <button matButton type="button" (click)="logout()">Log out</button>
+  @if (userService.isLoggedIn()) {
+    <button matButton [matMenuTriggerFor]="movieMenu">Movies</button>
+    <mat-menu #movieMenu="matMenu">
+      <a mat-menu-item routerLink="/movies">All movies</a>
+      <a mat-menu-item routerLink="/movies/new">New movie</a>
+    </mat-menu>
+    <button matButton [matMenuTriggerFor]="genreMenu">Genres</button>
+    <mat-menu #genreMenu="matMenu">
+      <a mat-menu-item routerLink="/genres">All genres</a>
+      <a mat-menu-item routerLink="/genres/new">New genre</a>
+    </mat-menu>
+    <span class="spacer"></span>
+    <span>{{ userService.username() }}</span>
+    <button matButton type="button" (click)="logout()">Log out</button>
+  } @else {
+    <span class="spacer"></span>
+    <a matButton routerLink="/login">Log in</a>
+  }
 </mat-toolbar>
 
 <main>
