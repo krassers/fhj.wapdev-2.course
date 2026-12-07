@@ -109,7 +109,7 @@ def list_person_movies(id: int, session: SessionDep, user: CurrentUser):
         .where(Movie.visible, or_(Movie.director_id == id, col(Movie.id).in_(acts)))
         .order_by(Movie.rank, Movie.id)
     )
-    return session.exec(query).all()
+    return [movie_read(movie, user) for movie in session.exec(query).all()]
 
 
 @app.post("/api/persons/", response_model=PersonRead, status_code=201)
@@ -131,7 +131,7 @@ def update_person(id: int, data: PersonBase, session: SessionDep, user: CurrentU
 
 
 @app.delete("/api/persons/{id}/", status_code=204)
-def delete_person(id: int, session: SessionDep, user: CurrentUser):
+def delete_person(id: int, session: SessionDep, user: ContentEditor):
     person = get_or_404(session, Person, id, "Person")
     directs = session.exec(select(Movie).where(Movie.director_id == id)).first()
     acts = session.exec(select(MovieActorLink).where(MovieActorLink.person_id == id)).first()

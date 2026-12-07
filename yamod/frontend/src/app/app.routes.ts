@@ -5,6 +5,8 @@ import { GenreList } from './genre-list/genre-list';
 import { Login } from './login/login';
 import { MovieForm } from './movie-form/movie-form';
 import { MovieList } from './movie-list/movie-list';
+import { PersonDetail } from './persons/person-detail/person-detail';
+import { PersonList } from './persons/person-list/person-list';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'movies', pathMatch: 'full' },
@@ -13,11 +15,8 @@ export const routes: Routes = [
   { path: 'movies/:id/edit', component: MovieForm, canActivate: [authGuard] },
   { path: 'genres', component: GenreList, canActivate: [authGuard] },
   { path: 'genres/new', component: GenreForm, canActivate: [authGuard] },
-  {
-    path: 'persons',
-    loadChildren: () => import('./persons/persons-module').then((m) => m.PersonsModule),
-    canActivate: [authGuard],
-  },
+  { path: 'persons', component: PersonList, canActivate: [authGuard] },
+  { path: 'persons/:id', component: PersonDetail, canActivate: [authGuard] },
   { path: 'login', component: Login },
   { path: '**', redirectTo: 'movies' },
 ];

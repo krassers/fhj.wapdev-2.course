@@ -1,5 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormControl } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatTableModule } from '@angular/material/table';
+import { RouterLink } from '@angular/router';
 import { debounceTime, filter, switchMap } from 'rxjs';
 import { Person } from '../../movie';
 import { PersonService } from '../../person-service';
@@ -7,7 +12,14 @@ import { UserService } from '../../user-service';
 
 @Component({
   selector: 'app-person-list',
-  standalone: false,
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatTableModule,
+  ],
   templateUrl: './person-list.html',
   styleUrl: './person-list.scss',
 })
