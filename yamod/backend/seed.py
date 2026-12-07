@@ -25,6 +25,30 @@ def names(value: str) -> list[str]:
     return [name.strip() for name in value.split(",")]
 
 
+def movie(session: Session, title: str) -> Movie:
+    return session.exec(select(Movie).where(Movie.title == title)).one()
+
+
+def apply_edits(session: Session) -> None:
+    """Changes made through the app since the import."""
+    mirren = session.exec(select(Person).where(Person.name == "Helen Mirren")).one()
+    miren = Person(name="Helen Miren")
+    cohen = Person(name="Ethan Cohen")
+    session.add_all([miren, cohen])
+    session.flush()
+
+    red = movie(session, "RED")
+    red.actors.append(miren)
+    eye = movie(session, "Eye in the Sky")
+    eye.actors = [miren if actor.id == mirren.id else actor for actor in eye.actors]
+    hail_caesar = movie(session, "Hail, Caesar!")
+    hail_caesar.director = cohen
+    true_grit = movie(session, "True Grit")
+    true_grit.director = cohen
+    true_grit.visible = False
+    session.commit()
+
+
 def seed() -> None:
     SQLModel.metadata.drop_all(engine)
     SQLModel.metadata.create_all(engine)
@@ -52,6 +76,7 @@ def seed() -> None:
                 )
             )
         session.commit()
+        apply_edits(session)
 
         movies = len(session.exec(select(Movie)).all())
         genres = len(session.exec(select(Genre)).all())
