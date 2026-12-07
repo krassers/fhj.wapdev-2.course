@@ -1,0 +1,16 @@
+@if (person(); as person) {
+  <h2>{{ person.name }}</h2>
+  <h3>Filmography</h3>
+  @for (item of filmography(); track item.movie.id) {
+    <article class="movie">
+      <h4>{{ item.movie.title }} ({{ item.movie.year }}), {{ item.role }}</h4>
+      <p [innerHTML]="item.description"></p>
+      <p>
+        Director:
+        <a [routerLink]="['/persons', item.movie.director.id]">{{ item.movie.director.name }}</a>
+      </p>
+    </article>
+  } @empty {
+    <p>No movies.</p>
+  }
+}

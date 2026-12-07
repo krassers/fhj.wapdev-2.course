@@ -13,6 +13,11 @@ export const routes: Routes = [
   { path: 'movies/:id/edit', component: MovieForm, canActivate: [authGuard] },
   { path: 'genres', component: GenreList, canActivate: [authGuard] },
   { path: 'genres/new', component: GenreForm, canActivate: [authGuard] },
+  {
+    path: 'persons',
+    loadChildren: () => import('./persons/persons-module').then((m) => m.PersonsModule),
+    canActivate: [authGuard],
+  },
   { path: 'login', component: Login },
   { path: '**', redirectTo: 'movies' },
 ];
